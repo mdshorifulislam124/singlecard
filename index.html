@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Single Card Generator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+
+    <style>
+        body { font-family: sans-serif; background: #0f0f1a; color: white; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+        .input-section { background: #1a1a2e; padding: 20px; border-radius: 15px; width: 350px; margin-bottom: 20px; border: 1px solid #333; }
+        input { width: 100%; padding: 10px; margin: 8px 0; background: #252545; border: 1px solid #444; color: white; border-radius: 5px; box-sizing: border-box; }
+        
+        #cardArea { width: 600px; height: 300px; background: linear-gradient(135deg, #1e1e3f, #0f0f1a); border-radius: 20px; padding: 20px; display: flex; flex-direction: column; align-items: center; border: 2px solid #00d4ff; position: relative; }
+        .title-text { color: #00d4ff; font-weight: bold; font-size: 24px; letter-spacing: 2px; }
+        .card-body { display: flex; width: 100%; margin-top: 20px; align-items: center; }
+        .img-wrap { width: 100px; height: 100px; border-radius: 50%; border: 3px solid #00d4ff; overflow: hidden; margin-left: 30px; }
+        .img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+        .text-wrap { margin-left: 30px; }
+        .joke { margin-top: 25px; font-style: italic; color: #aaa; text-align: center; border-top: 1px solid #444; padding-top: 10px; width: 90%; }
+        
+        button { padding: 12px 30px; background: #00d4ff; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; margin-top: 20px; }
+        .modal { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.9); justify-content: center; align-items: center; }
+    </style>
+</head>
+<body>
+
+    <div class="input-section">
+        <input type="text" id="inName" placeholder="Name" value="YOUR NAME">
+        <input type="text" id="inDesig" placeholder="Designation" value="Full-time Single">
+        <input type="text" id="inDept" placeholder="Department" value="Independent Dept.">
+        <input type="file" id="inImg" accept="image/*">
+    </div>
+
+    <div id="cardArea">
+        <div class="title-text">SINGLE CARD</div>
+        <div class="card-body">
+            <div class="img-wrap"><img id="displayImg" src="https://via.placeholder.com/150"></div>
+            <div class="text-wrap">
+                <h2 id="outName" style="margin:0">YOUR NAME</h2>
+                <h3 id="outDesig" style="margin:5px 0; color:#00d4ff">Full-time Single</h3>
+                <p id="outDept" style="margin:0">Independent Dept.</p>
+            </div>
+        </div>
+        <div class="joke">"Status: Happily Single! (Don't ask for my number, ask for my coffee recommendations instead!)"</div>
+    </div>
+
+    <button onclick="downloadCard()">Download Card</button>
+
+    <div id="cropperModal" class="modal"><div style="background:#1a1a2e; padding:20px;"><img id="imgCrop" style="max-width:300px"><br><button onclick="crop()">Save & Close</button></div></div>
+
+    <script>
+        // Real-time Text Update
+        document.getElementById('inName').oninput = e => document.getElementById('outName').innerText = e.target.value;
+        document.getElementById('inDesig').oninput = e => document.getElementById('outDesig').innerText = e.target.value;
+        document.getElementById('inDept').oninput = e => document.getElementById('outDept').innerText = e.target.value;
+
+        // Cropper Logic
+        let cropper;
+        document.getElementById('inImg').onchange = e => {
+            const reader = new FileReader();
+            reader.onload = ev => {
+                document.getElementById('imgCrop').src = ev.target.result;
+                document.getElementById('cropperModal').style.display = 'flex';
+                cropper = new Cropper(document.getElementById('imgCrop'), { aspectRatio: 1 });
+            };
+            reader.readAsDataURL(e.target.files[0]);
+        };
+
+        function crop() {
+            document.getElementById('displayImg').src = cropper.getCroppedCanvas().toDataURL();
+            document.getElementById('cropperModal').style.display = 'none';
+            cropper.destroy();
+        }
+
+        // Download Function
+        function downloadCard() {
+            html2canvas(document.getElementById('cardArea')).then(canvas => {
+                let link = document.createElement('a');
+                link.download = 'Single_Card.png';
+                link.href = canvas.toDataURL();
+                link.click();
+            });
+        }
+    </script>
+</body>
+</html>
